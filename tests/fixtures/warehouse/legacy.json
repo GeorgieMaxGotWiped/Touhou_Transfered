@@ -1,0 +1,33 @@
+{
+  "inventory": [
+    {
+      "id": "power_orb",
+      "count": 2,
+      "prefix": null
+    },
+    {
+      "id": "bonzos_mask",
+      "count": 1,
+      "prefix": null
+    },
+    {
+      "id": "arack",
+      "count": 4,
+      "prefix": "necrotic"
+    }
+  ],
+  "equipment": {
+    "helmet": {
+      "id": "bonzos_mask",
+      "prefix": null
+    },
+    "weapon": {
+      "id": "arack",
+      "prefix": "necrotic"
+    }
+  },
+  "coins": 42,
+  "reforges": {
+    "arack": "necrotic"
+  }
+}

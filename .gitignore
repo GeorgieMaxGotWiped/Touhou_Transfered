@@ -1,0 +1,50 @@
+# 素材：与源项目共用同一批文件（决策 D4），仓库里只留忽略标记，不重复提交 500MB 原图
+assets/*
+!assets/.gdignore
+!assets/data/
+assets/data/*
+!assets/data/stage4_waves.json
+!assets/_generated/
+assets/_generated/*
+!assets/_generated/tiles/
+assets/_generated/tiles/*
+!assets/_generated/tiles/stage4_floor.png
+!assets/_generated/tiles/stage4_wall.png
+!assets/_generated/backgrounds/
+assets/_generated/backgrounds/*
+!assets/_generated/backgrounds/stage4_crypt.png
+!assets/_generated/backgrounds/stage4_hall.png
+!assets/_generated/backgrounds/stage4_foreground.png
+!assets/_generated/backgrounds/stage5_wither_hall.png
+
+# Godot
+.godot/
+.mono/
+data_*/
+*.translation
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+
+# 构建产物
+export/
+dist/
+
+# 说明：assets/ 与源项目共用素材（见 docs/00-需求确认.md 决策 D4），
+# 本仓库只提交引擎需要的导入元数据（*.import），不重复提交大体积原图。
+
+# 回归产物、开发截图/录屏、本地配置与缓存
+previews/
+practice-records/
+.workbuddy/
+godot_path.txt
+config.json
+warehouse.json
+__pycache__/
+*.tmp
+*.log
+.DS_Store
+Thumbs.db

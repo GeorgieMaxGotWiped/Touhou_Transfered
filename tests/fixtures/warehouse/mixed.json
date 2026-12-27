@@ -1,0 +1,52 @@
+{
+  "inventory": [
+    {
+      "id": "arack",
+      "count": 3,
+      "prefix": null
+    },
+    {
+      "id": "arack",
+      "count": 1,
+      "prefix": "fabled"
+    },
+    {
+      "id": "arack",
+      "count": 2,
+      "prefix": "withered"
+    },
+    {
+      "id": "power_orb",
+      "count": 12,
+      "prefix": null
+    },
+    {
+      "id": "bonzos_mask",
+      "count": 2,
+      "prefix": null
+    },
+    {
+      "id": "heavy_armor_boots",
+      "count": 1,
+      "prefix": "ancient"
+    }
+  ],
+  "equipment": {
+    "helmet": {
+      "id": "bonzos_mask",
+      "prefix": null
+    },
+    "weapon": {
+      "id": "arack",
+      "prefix": "fabled"
+    },
+    "accessory": {
+      "id": "baby_yeti_pet",
+      "prefix": "loving"
+    }
+  },
+  "coins": 123456,
+  "reforges": {
+    "heavy_armor_boots": "ancient"
+  }
+}

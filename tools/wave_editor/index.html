@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>道中编排室 · TouHou Sky Street</title>
+  <link rel="icon" href="/assets/gui/icon.png">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div>
+          <strong>道中编排室</strong>
+          <small>TOUHOU SKY STREET / WAVE EDITOR</small>
+        </div>
+      </div>
+      <div class="topbar-status">
+        <span class="save-status" id="save-status">
+          <i class="status-dot"></i>
+          <span id="save-status-text">已载入</span>
+        </span>
+        <span class="data-path" id="data-path" title="数据文件"></span>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-button" id="undo-button" type="button" title="撤销 Ctrl+Z" aria-label="撤销" data-icon="undo" disabled></button>
+        <button class="icon-button" id="redo-button" type="button" title="重做 Ctrl+Y" aria-label="重做" data-icon="redo" disabled></button>
+        <span class="toolbar-divider"></span>
+        <button class="icon-button" id="import-button" type="button" title="导入 JSON" aria-label="导入 JSON" data-icon="import"></button>
+        <button class="icon-button" id="export-button" type="button" title="导出 JSON" aria-label="导出 JSON" data-icon="export"></button>
+        <button class="primary-button" id="save-button" type="button">
+          <span data-icon="save"></span>
+          <span id="save-button-label">保存</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="stage-rail">
+        <div class="rail-heading">
+          <span>STAGES</span>
+          <strong>七段舞台</strong>
+        </div>
+        <nav class="stage-list" id="stage-list" aria-label="关卡选择"></nav>
+        <div class="rail-footer">
+          <span class="legend-dot active"></span> 已启用覆盖
+          <span class="legend-dot"></span> 原生波次
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <section class="stage-toolbar">
+          <div class="stage-title-block">
+            <span class="stage-index" id="stage-index">01</span>
+            <div>
+              <h1 id="stage-title">蜘蛛的巢穴</h1>
+              <p id="stage-subtitle">Spider's Den</p>
+            </div>
+          </div>
+          <div class="stage-controls">
+            <div class="segmented" id="phase-tabs" role="tablist" aria-label="道中阶段">
+              <button type="button" data-phase="pre" role="tab" aria-selected="true">道中前段</button>
+              <button type="button" data-phase="post" role="tab" aria-selected="false">Boss 后段</button>
+            </div>
+            <label class="switch-control" title="启用后，游戏会读取这一面的编辑结果">
+              <input type="checkbox" id="enabled-toggle">
+              <span class="switch-track"><span></span></span>
+              <span class="switch-label">启用覆盖</span>
+            </label>
+          </div>
+        </section>
+
+        <section class="canvas-section">
+          <div class="canvas-toolbar">
+            <div class="playback-group">
+              <button class="icon-button accent" id="play-button" type="button" title="播放预览 Space" aria-label="播放预览"></button>
+              <button class="text-button" id="rewind-button" type="button" title="回到 0 秒">
+                <span data-icon="rewind"></span>
+                <span id="playhead-readout">00:00.0</span>
+              </button>
+              <label class="speed-select" title="播放速度">
+                <span>速度</span>
+                <select id="playback-speed">
+                  <option value="0.25">0.25×</option>
+                  <option value="0.5">0.5×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="1.5">1.5×</option>
+                  <option value="2">2×</option>
+                </select>
+              </label>
+            </div>
+            <div class="canvas-meta">
+              <span id="wave-count-label">0 波</span>
+              <span class="meta-separator">/</span>
+              <span id="enemy-count-label">0 敌机</span>
+              <span class="meta-separator">/</span>
+              <span id="boss-time-label">47s BOSS</span>
+            </div>
+            <button class="command-button" id="add-wave-button" type="button">
+              <span data-icon="plus"></span>
+              新建波次
+            </button>
+          </div>
+
+          <div class="canvas-stage">
+            <div class="battlefield" id="battlefield">
+              <div class="battlefield-wall"></div>
+              <div class="battlefield-floor"></div>
+              <div class="battlefield-vignette"></div>
+              <div class="battle-grid" id="battle-grid"></div>
+              <div class="spawn-band"><span>SPAWN</span></div>
+              <div class="midboss-line"><span id="midboss-line-label">Arachne · 47s</span></div>
+              <div class="player-start" title="自机起点">
+                <span class="player-core"></span>
+                <span class="player-label">PLAYER</span>
+              </div>
+              <canvas class="preview-canvas" id="preview-canvas"></canvas>
+              <div class="enemy-layer" id="enemy-layer"></div>
+              <div class="canvas-empty" id="canvas-empty">
+                <span data-icon="crosshair"></span>
+                <strong>这个时间点没有敌人</strong>
+                <span id="canvas-empty-time">00:00.0</span>
+              </div>
+            </div>
+            <div class="canvas-ruler" aria-hidden="true">
+              <span>0</span><span>160</span><span>320</span><span>480</span><span>576</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="timeline-section">
+          <div class="timeline-header">
+            <div>
+              <span class="eyebrow">TIMELINE</span>
+              <strong id="timeline-title">道中前段</strong>
+            </div>
+            <div class="timeline-legend">
+              <span><i class="wave-swatch"></i>波次</span>
+              <span><i class="boss-swatch"></i>Boss</span>
+            </div>
+          </div>
+          <div class="timeline-shell" id="timeline-shell">
+            <div class="timeline-ticks" id="timeline-ticks"></div>
+            <div class="timeline-track" id="timeline-track"></div>
+            <div class="timeline-events" id="timeline-events"></div>
+            <div class="timeline-playhead" id="timeline-playhead">
+              <span class="playhead-grip"></span>
+            </div>
+          </div>
+          <div class="timeline-scale" id="timeline-scale"></div>
+        </section>
+      </main>
+
+      <aside class="inspector">
+        <div class="inspector-heading">
+          <div>
+            <span class="eyebrow">INSPECTOR</span>
+            <strong id="inspector-title">波次属性</strong>
+          </div>
+          <span class="selection-count" id="selection-count">未选择</span>
+        </div>
+
+        <div class="inspector-scroll">
+          <div class="empty-panel" id="empty-panel">
+            <span data-icon="layers"></span>
+            <strong>选择一个波次</strong>
+            <p>当前没有选中对象</p>
+          </div>
+
+          <div class="editor-panel" id="editor-panel" hidden>
+            <section class="form-section">
+              <div class="section-heading">
+                <span>波次</span>
+                <div class="section-actions">
+                  <button class="mini-icon-button" id="duplicate-wave-button" type="button" title="复制波次" aria-label="复制波次" data-icon="copy"></button>
+                  <button class="mini-icon-button danger" id="delete-wave-button" type="button" title="删除波次" aria-label="删除波次" data-icon="trash"></button>
+                </div>
+              </div>
+              <label class="field">
+                <span>名称</span>
+                <input id="wave-name-input" type="text" maxlength="80" autocomplete="off">
+              </label>
+              <div class="time-field">
+                <label class="field compact">
+                  <span id="wave-time-label">时间 / 秒</span>
+                  <input id="wave-time-input" type="number" min="0" max="1800" step="0.1">
+                </label>
+                <input id="wave-time-range" type="range" min="0" max="120" step="0.1" aria-label="波次时间">
+              </div>
+            </section>
+
+            <section class="form-section">
+              <div class="section-heading">
+                <span>敌机</span>
+                <span class="section-note" id="enemy-section-note">0 个</span>
+              </div>
+              <div class="enemy-list" id="enemy-list"></div>
+            </section>
+
+            <section class="form-section enemy-inspector" id="enemy-editor" hidden>
+              <div class="section-heading">
+                <span>选中敌机</span>
+                <button class="mini-icon-button danger" id="delete-enemy-button" type="button" title="删除敌机" aria-label="删除敌机" data-icon="trash"></button>
+              </div>
+              <label class="field">
+                <span>兵种</span>
+                <select id="enemy-kind-select"></select>
+              </label>
+              <div class="coordinate-grid">
+                <label class="field compact">
+                  <span>X</span>
+                  <input id="enemy-x-input" type="number" min="-220" max="796" step="1">
+                </label>
+                <label class="field compact">
+                  <span>Y</span>
+                  <input id="enemy-y-input" type="number" min="-220" max="790" step="1">
+                </label>
+              </div>
+              <label class="field">
+                <span>波内生成延迟 / 秒</span>
+                <input id="enemy-spawn-delay-input" type="number"
+                  min="0" max="120" step="0.1" value="0">
+              </label>
+              <label class="field">
+                <span>移动模式</span>
+                <select id="enemy-move-select">
+                  <option value="descend">向下推进</option>
+                  <option value="strafe">横移下降</option>
+                  <option value="sin">正弦漂移</option>
+                  <option value="linear">线性</option>
+                  <option value="static">固定</option>
+                  <option value="none">原地</option>
+                </select>
+              </label>
+              <div class="chain-editor" id="chain-editor" hidden>
+                <div class="chain-heading">
+                  <span>兵链长度</span>
+                  <output id="chain-count-output">1</output>
+                </div>
+                <div class="chain-count-row">
+                  <input id="chain-count-input" data-param="chain_count" type="number"
+                    min="1" max="32" step="1" value="1" aria-label="兵链长度">
+                  <input id="chain-count-range" data-param="chain_count" type="range"
+                    min="1" max="32" step="1" value="1" aria-label="兵链长度滑块">
+                </div>
+                <div class="coordinate-grid">
+                  <label class="field compact">
+                    <span>纵向间距</span>
+                    <input data-param="chain_spacing" type="number"
+                      min="4" max="120" step="1" value="40">
+                  </label>
+                  <label class="field compact">
+                    <span>横向深度</span>
+                    <input data-param="chain_depth" type="number"
+                      min="10" max="160" step="1" value="46">
+                  </label>
+                </div>
+                <label class="field compact">
+                  <span>发射错位 / 帧</span>
+                  <input data-param="chain_stagger" type="number"
+                    min="0" max="30" step="1" value="4">
+                </label>
+              </div>
+              <div class="parameter-fields" id="parameter-fields"></div>
+            </section>
+
+            <section class="form-section catalog-section">
+              <div class="section-heading">
+                <span>添加敌机</span>
+                <span class="section-note" id="catalog-note">3 个兵种</span>
+              </div>
+              <div class="catalog-grid" id="catalog-grid"></div>
+            </section>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <input id="import-file" type="file" accept="application/json,.json" hidden>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="fatal-error" id="fatal-error" hidden>
+    <strong>无法连接编辑器服务</strong>
+    <p id="fatal-error-message"></p>
+  </div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
